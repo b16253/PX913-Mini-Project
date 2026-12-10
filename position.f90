@@ -15,6 +15,10 @@ MODULE position
     REAL(KIND=REAL64), DIMENSION(:,:), ALLOCATABLE :: E_x, E_y
   END TYPE simulation_data
 
+  TYPE :: initial_data
+    REAL(KIND=REAL64) :: x0, y0, v_x0, v_y0
+  END TYPE initial_data
+
   CONTAINS
 
   !> @brief Returns the index of the cell the particle is in when at position (x,y)
@@ -51,7 +55,7 @@ MODULE position
   !> @param sim_data Instance of type simulation_data, containing data pertinant to the simulation
   !> @param i Integer to record index of grid square that particle is currently in (i,j)
   !> @param j Integer to record index of grid square that particle is currently in (i,j)
-  SUBROUTINE update_acceleration(current, sim_data, i, j)
+  SUBROUTINE update_acceleration(current, sim_data)
     TYPE(particle), INTENT(INOUT) :: current
     TYPE(simulation_data), INTENT(IN) :: sim_data
     INTEGER(KIND=INT32) :: i, j
@@ -74,6 +78,60 @@ MODULE position
     current%v_x = previous%v_x + sim_data%dt * 0.5_REAL64 * (current%a_x + previous%a_x)
     current%v_y = previous%v_y +  sim_data%dt * 0.5_REAL64 * (current%a_y + previous%a_y)
   END SUBROUTINE update_velocity
+
+  !> @brief Checks validitiy of intial contions and then assigns to entry 0 in results vector
+  !> @param results An array of particle types which will store the result of the simulation
+  !> @param sim_data Instance of type simulation_data, containing data pertinant to the simulation
+  !> @param init_data Instance of type initial_data, containing initial data for the simulation
+  !> @param i Integer to record index of grid square that particle is currently in (i,j)
+  !> @param j Integer to record index of grid square that particle is currently in (i,j)
+  SUBROUTINE assign_IC(results, sim_data, init_data)
+    TYPE(particle), INTENT(INOUT), DIMENSION(0:1000) :: results
+    TYPE(simulation_data), INTENT(IN) :: sim_data
+    TYPE(initial_data), INTENT(IN) :: init_data
+    INTEGER(KIND=INT32) :: i, j
+
+    CALL which_grid(init_data%x0, init_data%y0, sim_data, i, j)
+
+    results(0)%x = init_data%x0
+    results(0)%y = init_data%y0
+    results(0)%v_x = init_data%v_x0
+    results(0)%v_y = init_data%v_y0
+    results(0)%a_x = -sim_data%E_x(i,j)
+    results(0)%a_y = -sim_data%E_y(i,j)
+  END SUBROUTINE assign_IC
+
+  !> @brief Combines position, velocity and acceleration upated subroutines to update whole system
+  !> @param previous Instance of type particle, containing data in previous time step
+  !> @param current Instance of type particle, containing data in current time step
+  !> @param sim_data Instance of type simulation_data, containing data pertinant to the simulation
+  SUBROUTINE iterate(previous, current, sim_data)
+    TYPE(particle), INTENT(IN) :: previous
+    TYPE(particle), INTENT(INOUT) :: current
+    TYPE(simulation_data), INTENT(IN) :: sim_data
+
+    CALL update_position(previous, current, sim_data)
+    CALL update_acceleration(current, sim_data)
+    CALL update_velocity(previous, current, sim_data)
+  END SUBROUTINE iterate
+
+
+  !> @brief Runs simulation and stores information on position, velocity and acceleration
+  !> @param results An array of particle types which will store the result of the simulation
+  !> @param sim_data Instance of type simulation_data, containing data pertinant to the simulation
+  !> @param init_data Instance of type initial_data, containing initial data for the simulation
+  SUBROUTINE run_simulation(results, sim_data, init_data)
+    TYPE(particle), INTENT(INOUT), DIMENSION(0:1000) :: results
+    TYPE(simulation_data), INTENT(IN) :: sim_data
+    TYPE(initial_data), INTENT(IN) :: init_data
+    INTEGER(KIND=INT32) :: step
+
+    CALL assign_IC(results, sim_data, init_data)
+
+    DO step = 1, 1000
+      CALL iterate(results(step-1), results(step), sim_data)
+    END DO
+  END SUBROUTINE run_simulation
 
 
 END MODULE position
