@@ -147,119 +147,144 @@ MODULE position
     INTEGER :: file_id, time_id, x_id, y_id, v_x_id, v_y_id, a_x_id, a_y_id
     TYPE(simulation_data), INTENT(IN) :: sim_data
 
-
+    !> Create netcdf file
     ierr = nf90_create(filename, NF90_CLOBBER, file_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> Define time dimension
     ierr = nf90_def_dim(file_id, "step", 1001, time_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> Defining variables
+
+    !> x
     ierr = nf90_def_var(file_id, "x", NF90_DOUBLE, time_id, x_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> y
     ierr = nf90_def_var(file_id, "y", NF90_DOUBLE, time_id, y_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> v_x
     ierr = nf90_def_var(file_id, "v_x", NF90_DOUBLE, time_id, v_x_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> v_y
     ierr = nf90_def_var(file_id, "v_y", NF90_DOUBLE, time_id, v_y_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> a_x
     ierr = nf90_def_var(file_id, "a_x", NF90_DOUBLE, time_id, a_x_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> a_y
     ierr = nf90_def_var(file_id, "a_y", NF90_DOUBLE, time_id, a_y_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> Adding attributes
+
+    !> dt
     ierr = nf90_put_att(file_id, NF90_GLOBAL, "dt", sim_data%dt)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> dx
     ierr = nf90_put_att(file_id, NF90_GLOBAL, "dx", sim_data%dx)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> dy
     ierr = nf90_put_att(file_id, NF90_GLOBAL, "dy", sim_data%dy)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> End definition
     ierr = nf90_enddef(file_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> Store data
+
+    !> x
     ierr = nf90_put_var(file_id, x_id, data%x)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> y
     ierr = nf90_put_var(file_id, y_id, data%y)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
-
+    !> v_x
     ierr = nf90_put_var(file_id, v_x_id, data%v_x)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> v_y
     ierr = nf90_put_var(file_id, v_y_id, data%v_y)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> a_x
     ierr = nf90_put_var(file_id, a_x_id, data%a_x)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> a_y
     ierr = nf90_put_var(file_id, a_y_id, data%a_y)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
 
+    !> Close fule
     ierr = nf90_close(file_id)
     IF (ierr /= nf90_noerr) THEN
       PRINT*, TRIM(nf90_strerror(ierr))
       RETURN
     END IF
+  END SUBROUTINE writer_position
+  
 END MODULE position
