@@ -12,7 +12,6 @@ PROGRAM main
   INTEGER :: error
   REAL(KIND=REAL64), DIMENSION(:,:), ALLOCATABLE :: GS_result_x, GS_result_y
 
-  
   !Read initial data (ADD)
   CALL get_initial_pos(initial_x, initial_y, initial_v_x, initial_v_y)
 
