@@ -14,7 +14,6 @@ PROGRAM main
 
   
   !Read initial data (ADD)
-
   CALL get_initial_pos(initial_x, initial_y, initial_v_x, initial_v_y)
 
   !> Assigning position initial conditons (position and velocity in x- and y- directions)
