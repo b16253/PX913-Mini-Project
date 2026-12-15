@@ -286,5 +286,4 @@ MODULE position
       RETURN
     END IF
   END SUBROUTINE writer_position
-  
 END MODULE position
